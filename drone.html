@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Drone Delivery Route Planning</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+
+<body>
+
+<header>
+    <nav>
+        <h1>🚁 DroneRoute AI</h1>
+
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#planner">Planner</a></li>
+            <li><a href="#dashboard">Dashboard</a></li>
+        </ul>
+    </nav>
+</header>
+
+<section id="home" class="hero">
+
+    <div class="hero-content">
+        <h2>Smart Drone Delivery Route Planning</h2>
+
+        <p>
+            AI-powered route optimization for safe,
+            fast and energy-efficient drone delivery.
+        </p>
+
+        <button onclick="scrollToPlanner()">
+            Start Simulation
+        </button>
+    </div>
+
+</section>
+
+<section id="about">
+
+    <h2>About Project</h2>
+
+    <div class="cards">
+
+        <div class="card">
+            <h3>Path Finding</h3>
+            <p>
+                Uses intelligent algorithms to find
+                optimal delivery routes.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>No Fly Zones</h3>
+            <p>
+                Avoids restricted areas automatically.
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>Weather Aware</h3>
+            <p>
+                Adapts routes based on weather risks.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+<section id="planner">
+
+    <h2>Route Planner</h2>
+
+    <div class="form-container">
+
+        <input type="text" placeholder="Starting Point">
+
+        <input type="text" placeholder="Destination">
+
+ <select id="weatherSelect">
+            <option>Clear Weather</option>
+            <option>Rainy</option>
+            <option>Windy</option>
+        </select>
+
+        <input type="number"
+               placeholder="Battery Capacity (%)">
+
+        <button onclick="planRoute()">
+            Optimize Route
+        </button>
+
+    </div>
+
+    <div id="map"></div>
+
+</section>
+
+<section id="dashboard">
+
+    <h2>Drone Dashboard</h2>
+
+    <div class="dashboard-grid">
+
+        <div class="status-card">
+            <h3>Battery</h3>
+            <p id="battery">85%</p>
+        </div>
+
+        <div class="status-card">
+            <h3>ETA</h3>
+            <p id="eta">12 mins</p>
+        </div>
+
+        <div class="status-card">
+            <h3>Weather</h3>
+            <p id="weather">Clear</p>
+        </div>
+
+        <div class="status-card">
+            <h3>Distance</h3>
+            <p id="distance">5.2 km</p>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    <p>Drone Delivery Route Planning Project © 2026</p>
+</footer>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#0f172a;
+color:white;
+}
+
+nav{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 60px;
+background:#111827;
+}
+
+nav ul{
+display:flex;
+gap:30px;
+list-style:none;
+}
+
+nav a{
+text-decoration:none;
+color:white;
+}
+
+.hero{
+height:90vh;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+background:
+linear-gradient(
+rgba(0,0,0,.6),
+rgba(0,0,0,.6)),
+url('https://images.unsplash.com/photo-1473968512647-3e447244af8f');
+background-size:cover;
+}
+
+.hero h2{
+font-size:50px;
+margin-bottom:20px;
+}
+
+.hero p{
+font-size:20px;
+margin-bottom:25px;
+}
+
+button{
+padding:12px 25px;
+border:none;
+background:#00d4ff;
+color:black;
+font-weight:bold;
+cursor:pointer;
+border-radius:8px;
+}
+
+section{
+padding:70px;
+}
+
+.cards{
+display:flex;
+gap:25px;
+margin-top:30px;
+}
+
+.card{
+background:#1e293b;
+padding:25px;
+border-radius:10px;
+flex:1;
+}
+
+.form-container{
+display:flex;
+gap:15px;
+flex-wrap:wrap;
+margin-top:30px;
+}
+
+input,select{
+padding:12px;
+border:none;
+border-radius:8px;
+width:220px;
+}
+
+#map{
+margin-top:30px;
+height:450px;
+border-radius:10px;
+}
+
+.dashboard-grid{
+display:grid;
+grid-template-columns:
+repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+margin-top:30px;
+}
+
+.status-card{
+background:#1e293b;
+padding:30px;
+border-radius:10px;
+text-align:center;
+}
+
+.status-card h3{
+margin-bottom:10px;
+}
+
+.status-card p{
+font-size:28px;
+font-weight:bold;
+color:#00d4ff;
+}
+
+footer{
+text-align:center;
+padding:25px;
+background:#111827;
+}
+</style>
+<script>
+function scrollToPlanner() {
+    document
+    .getElementById("planner")
+    .scrollIntoView({
+        behavior:"smooth"
+    });
+}
+
+// MAP SETUP
+var map = L.map('map')
+.setView([17.3850,78.4867],13);
+
+L.tileLayer(
+'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+    maxZoom:19
+}
+).addTo(map);
+
+// DELIVERY PATH
+const path = [
+    [17.3850,78.4867],
+    [17.3920,78.4820],
+    [17.3980,78.4780],
+    [17.4050,78.4720],
+    [17.4130,78.4660],
+    [17.4200,78.4580],
+    [17.4300,78.4500]
+];
+
+// START MARKER
+L.marker(path[0])
+.addTo(map)
+.bindPopup("Warehouse");
+
+// DESTINATION MARKER
+L.marker(path[path.length-1])
+.addTo(map)
+.bindPopup("Customer");
+
+// ROUTE LINE
+var route = L.polyline(path,{
+    color:'cyan',
+    weight:5
+}).addTo(map);
+
+// NO FLY ZONE
+L.circle(
+    [17.4050,78.4720],
+    {
+        radius:600,
+        color:'red',
+        fillColor:'red',
+        fillOpacity:0.4
+    }
+).addTo(map)
+.bindPopup("No Fly Zone");
+
+map.fitBounds(route.getBounds());
+
+let simulationRunning = false;
+
+function planRoute(){
+
+    if(simulationRunning){
+        return;
+    }
+
+    simulationRunning = true;
+
+    let battery = 100;
+    let distance = 5.2;
+    let eta = 14;
+
+    document.getElementById("battery").innerText =
+    battery + "%";
+
+    document.getElementById("distance").innerText =
+    distance.toFixed(1) + " km";
+
+    // GET WEATHER
+    let weatherDropdown =
+    document.getElementById("weatherSelect");
+
+    let weather = "Clear";
+
+    if(weatherDropdown){
+        weather = weatherDropdown.value;
+    }
+
+    document.getElementById("weather").innerText =
+    weather;
+
+    let batteryLoss = 6;
+
+    if(weather === "Rainy"){
+        batteryLoss = 10;
+    }
+
+    if(weather === "Windy"){
+        batteryLoss = 12;
+    }
+
+    // DRONE ICON
+    const droneIcon = L.divIcon({
+        html:"🚁",
+        className:"",
+        iconSize:[30,30]
+    });
+
+    const drone = L.marker(path[0],{
+        icon:droneIcon
+    }).addTo(map);
+
+    let current = 0;
+
+    const flight = setInterval(()=>{
+
+        current++;
+
+        if(current >= path.length){
+
+            clearInterval(flight);
+
+            document.getElementById("eta").innerText =
+            "Delivered";
+
+            document.getElementById("distance").innerText =
+            "0 km";
+
+            simulationRunning = false;
+
+            alert("📦 Package Delivered Successfully!");
+
+            return;
+        }
+
+        drone.setLatLng(path[current]);
+
+        battery -= batteryLoss;
+        eta -= 2;
+        distance -= 0.8;
+
+        if(battery < 0){
+            battery = 0;
+        }
+
+        document.getElementById("battery").innerText =
+        battery + "%";
+
+        document.getElementById("eta").innerText =
+        eta + " mins";
+
+        document.getElementById("distance").innerText =
+        Math.max(distance,0).toFixed(1) + " km";
+
+    },1500);
+}
+</script>
